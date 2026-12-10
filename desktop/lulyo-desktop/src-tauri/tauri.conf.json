@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Lulyo Desktop",
+  "version": "0.9.0",
+  "identifier": "app.lulyo.desktop",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "windows": [{ "label": "main", "title": "Lulyo Desktop", "width": 520, "height": 640, "visible": true }],
+    "security": { "csp": "default-src 'self'; connect-src 'self' http: https: ws: wss:" }
+  },
+  "bundle": { "active": true, "targets": ["nsis"], "icon": [] }
+}
