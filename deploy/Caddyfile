@@ -1,0 +1,17 @@
+# Reverse proxy HTTP (port 80) devant Lulyo Hub (WebSocket inclus automatiquement).
+# Le Hub écoute en local sur 127.0.0.1:8000 ; seul Caddy est exposé.
+# ⚠ Pas de chiffrement : à réserver au réseau local ou à Tailscale (qui chiffre déjà le trafic).
+
+{
+	auto_https off
+}
+
+:80 {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8000 {
+		header_up X-Forwarded-For {remote_host}
+	}
+	request_body {
+		max_size 5GB
+	}
+}

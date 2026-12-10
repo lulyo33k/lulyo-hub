@@ -1,0 +1,37 @@
+[Unit]
+Description=Lulyo Hub (serveur central)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lulyo
+Group=lulyo
+SupplementaryGroups=systemd-journal bluetooth audio
+WorkingDirectory=/opt/lulyo-hub
+ExecStart=/opt/lulyo-hub/.venv/bin/python -m backend.main
+Restart=on-failure
+RestartSec=3
+
+# Le Hub écoute en local ; Caddy expose HTTPS devant lui.
+Environment=LULYO_HOST=127.0.0.1
+Environment=LULYO_PORT=8000
+Environment=LULYO_STORAGE=/storage
+Environment=LULYO_COOKIE_SECURE=0
+# PipeWire/Bluetooth tournent dans la session de l'utilisateur (voir loginctl enable-linger).
+Environment=XDG_RUNTIME_DIR=/run/user/%U
+
+# Limites pour protéger les 2 Go du Pi (les applications hébergées comptent dans ce total).
+MemoryHigh=1G
+MemoryMax=1400M
+TasksMax=512
+
+# NoNewPrivileges est volontairement absent : le Hub appelle « sudo -n » (liste blanche dans /etc/sudoers.d/lulyo-hub).
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+# /etc/wireguard : écrit par « sudo install » (les enfants du service héritent de ProtectSystem).
+ReadWritePaths=/opt/lulyo-hub /storage /etc/wireguard
+
+[Install]
+WantedBy=multi-user.target
